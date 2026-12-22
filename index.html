@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptShield Local — 100% Offline PII &amp; Secret Redactor for AI</title>
+  <meta name="description" content="Sanitize emails, API keys, JWTs, private keys, IBANs, credit cards, and custom entities locally before pasting into ChatGPT, Claude, or Gemini — then restore AI replies in 1 click." />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">PromptShield Local</div>
+          <div class="brand-sub">Offline PII &amp; Secret Redactor</div>
+        </div>
+      </div>
+
+      <nav class="seg-tabs" role="tablist" aria-label="Workspace sections">
+        <button class="tab-btn active" type="button" data-tab="redact" role="tab" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          <span>Redact &amp; Restore</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="batch" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>Batch Files</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="rules" role="tab" aria-selected="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span>Rules &amp; Vault</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <span class="trust-pill" title="Runs 100% locally in browser memory with zero network calls.">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          100% Offline
+        </span>
+        <button id="openProBtn" type="button" class="edition-btn">Get Pro ($19)</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ===================================================
+         TAB 1: REDACT & 1-CLICK RESTORE
+         =================================================== -->
+    <section id="tab-redact" class="tab-panel active" role="tabpanel">
+      <div class="control-bar">
+        <div class="preset-group" id="presetGroup" role="group" aria-label="Detection presets">
+          <button type="button" class="preset-pill active" data-preset="all">All Detectors</button>
+          <button type="button" class="preset-pill" data-preset="developer">Dev / Secrets</button>
+          <button type="button" class="preset-pill" data-preset="gdpr_business">EU / GDPR</button>
+          <button type="button" class="preset-pill" data-preset="legal_hr">Legal / HR</button>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="sampleProdBtn">Sample: Prod Log</button>
+          <button type="button" class="btn btn-sm" id="sampleEmailBtn">Sample: Support Email</button>
+          <button type="button" class="btn btn-sm" id="sampleContractBtn">Sample: Contract</button>
+          <button type="button" class="btn btn-sm" id="clearSessionBtn">Clear</button>
+        </div>
+      </div>
+
+      <div id="freeLimitBanner" class="alert alert-warn hidden"></div>
+
+      <!-- Top Row: Raw Input vs Redacted Output -->
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Step 1 · Raw Sensitive Text</span>
+            <div class="btn-row">
+              <span id="rawCharMeta" class="char-meta">0 chars</span>
+              <input id="rawFileInput" type="file" accept=".txt,.log,.json,.csv,.env,.md,.xml,.yaml,.yml" class="hidden" />
+              <button id="loadRawFileBtn" type="button" class="btn btn-sm">Load File</button>
+            </div>
+          </div>
+          <textarea id="rawInput" class="code-area" placeholder="Paste logs, emails, contracts, SQL dumps, or .env snippets here — or drop a text file..."></textarea>
+          <div class="inline-field">
+            <label for="quickCustomTerms"><strong>Custom terms:</strong></label>
+            <input id="quickCustomTerms" type="text" placeholder="Comma-separated names, clients, projects (e.g. Acme Corp, Anna Meyer)" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">
+              Safe Redacted Prompt
+              <span id="redactedCountPill" class="status-pill neutral">0 redacted</span>
+            </span>
+            <div class="btn-row">
+              <button id="downloadRedactedBtn" type="button" class="btn btn-sm">Download .txt</button>
+              <button id="copyRedactedBtn" type="button" class="btn btn-emerald btn-sm">Copy Safe Prompt</button>
+            </div>
+          </div>
+          <pre id="redactedOutput" class="output-preview">Redacted output appears here automatically...</pre>
+          <div id="categoryStrip" class="cat-strip"></div>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Restore AI Reply + Session Token Vault -->
+      <div class="split-grid-bottom">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">
+              Step 2 · Restore AI Response (Re-Hydrate)
+              <span id="restoredCountPill" class="status-pill neutral">0 restored</span>
+            </span>
+            <div class="btn-row">
+              <button id="trySampleAiBtn" type="button" class="btn btn-sm">Try Sample AI Reply</button>
+              <button id="copyRestoredBtn" type="button" class="btn btn-primary btn-sm">Copy Restored</button>
+            </div>
+          </div>
+          <textarea id="aiReplyInput" class="code-area sm" placeholder="Paste ChatGPT / Claude / Gemini reply containing [EMAIL_1], [SECRET_1], [IBAN_1]..."></textarea>
+          <div id="unknownTokenWarn" class="alert alert-warn hidden" style="margin:8px 0 0;"></div>
+          <div style="margin-top:10px;">
+            <pre id="restoredOutput" class="output-preview light">Restored reply with your original values appears here locally...</pre>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">
+              Session Token Vault
+              <span id="vaultCountPill" class="status-pill neutral">0 tokens</span>
+            </span>
+            <div class="btn-row">
+              <button id="toggleMaskBtn" type="button" class="btn btn-sm">Reveal Values</button>
+              <button id="exportVaultBtn" type="button" class="btn btn-sm">Export JSON</button>
+              <input id="importVaultInput" type="file" accept=".json" class="hidden" />
+              <button id="importVaultBtn" type="button" class="btn btn-sm">Import</button>
+            </div>
+          </div>
+          <div class="table-scroll" style="max-height:270px; overflow:auto;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Token</th>
+                  <th>Category</th>
+                  <th>Original Value</th>
+                </tr>
+              </thead>
+              <tbody id="vaultTableBody">
+                <tr><td colspan="3" style="color:var(--muted);">No tokens mapped yet.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TAB 2: BATCH MULTI-FILE SANITIZER
+         =================================================== -->
+    <section id="tab-batch" class="tab-panel" role="tabpanel">
+      <div class="page-head">
+        <div>
+          <h2>Batch File Sanitizer</h2>
+          <p id="batchSubtitle">Free preview supports 1 file. Pro Offline unlocks unlimited multi-file sanitization with a single consistent token vault across all files.</p>
+        </div>
+        <div class="btn-row">
+          <button id="batchPickBtn" type="button" class="btn btn-emerald">Select Files</button>
+          <button id="batchLoadSamplesBtn" type="button" class="btn">Load 2 Sample Files</button>
+          <button id="batchClearBtn" type="button" class="btn">Clear</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div id="batchDrop" class="dropzone" tabindex="0">
+          <h3>Drop multiple .txt, .log, .json, .csv, .env, or .md files here</h3>
+          <p>Identical emails, keys, or customer names share the exact same token across every file in the batch.</p>
+          <input id="batchFileInput" type="file" multiple accept=".txt,.log,.json,.csv,.env,.md,.xml,.yaml,.yml" class="hidden" />
+        </div>
+      </div>
+
+      <div id="batchNotice" class="alert alert-warn hidden" style="margin-top:12px;"></div>
+
+      <div id="batchContent" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi"><span>Files Processed</span><strong id="bFiles">0</strong></div>
+          <div class="kpi"><span>Total Redactions</span><strong id="bTotal">0</strong></div>
+          <div class="kpi"><span>Unique Tokens</span><strong id="bUnique">0</strong></div>
+          <div class="kpi"><span>Vault Scope</span><strong>Shared</strong></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Sanitized Files</span>
+            <div class="btn-row">
+              <button id="exportAuditCsvBtn" type="button" class="btn btn-sm">Download Audit CSV</button>
+              <button id="exportBatchVaultBtn" type="button" class="btn btn-primary btn-sm">Download Shared Vault JSON</button>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Original File</th>
+                  <th>Sanitized Output</th>
+                  <th class="num">Matches</th>
+                  <th>Top Categories</th>
+                  <th class="num">Action</th>
+                </tr>
+              </thead>
+              <tbody id="batchTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         TAB 3: RULES, CUSTOM ENTITIES & REGEX
+         =================================================== -->
+    <section id="tab-rules" class="tab-panel" role="tabpanel">
+      <div class="page-head">
+        <div>
+          <h2>Detectors, Custom Terms &amp; Regex Rules</h2>
+          <p id="rulesSubtitle">Enable or disable individual detectors locally. Pro Offline adds unlimited custom entities, custom regex rules, and profile export/import.</p>
+        </div>
+        <div class="btn-row">
+          <button id="exportRulesBtn" type="button" class="btn btn-sm">Export Rules JSON</button>
+          <input id="importRulesInput" type="file" accept=".json" class="hidden" />
+          <button id="importRulesBtn" type="button" class="btn btn-sm">Import Rules</button>
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Built-in Detectors</span>
+          </div>
+          <div id="detectorGrid" class="detector-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Custom Entities &amp; Keywords</span>
+            <span id="customTermsMeta" class="status-pill neutral">0 terms</span>
+          </div>
+          <p class="card-sub">One phrase per line (or comma-separated). Always matched case-insensitively and mapped deterministically to <code>[CUSTOM_N]</code>.</p>
+          <textarea id="customTermsArea" class="code-area sm" placeholder="Acme Corp&#10;Anna Meyer&#10;Project Apollo"></textarea>
+
+          <div class="card-head" style="margin-top:16px;">
+            <span class="card-title">Custom Regex Rules (Pro)</span>
+            <button id="addRegexBtn" type="button" class="btn btn-sm">+ Add Rule</button>
+          </div>
+          <div id="regexErrorsBox" class="alert alert-err hidden"></div>
+          <div id="regexRulesWrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================
+         FREE-ONLY COMPARISON & FAQ
+         =================================================== -->
+    <section class="compare-section" aria-label="Free vs Pro comparison">
+      <div class="section-intro">
+        <h2>Try Free. Upgrade Once to Pro.</h2>
+        <p>One-time purchase, zero subscription, zero servers — keep sensitive data strictly on your machine.</p>
+      </div>
+      <div class="compare-grid">
+        <div class="compare-card">
+          <div class="compare-head">
+            <h3>Free Offline Edition</h3>
+            <span class="compare-price">$0</span>
+          </div>
+          <ul class="compare-list">
+            <li>• All built-in detectors (Secrets, JWTs, IBAN Mod-97, Luhn Cards, PII)</li>
+            <li>• Reversible Redact &amp; 1-click AI Reply Restore</li>
+            <li>• Up to 5,000 chars per session</li>
+            <li>• Up to 3 custom entity terms</li>
+            <li>• 1-file batch sanitizer preview</li>
+          </ul>
+        </div>
+        <div class="compare-card pro-highlight">
+          <span class="compare-badge">Lifetime</span>
+          <div class="compare-head">
+            <h3>Pro Offline Edition</h3>
+            <span class="compare-price">$19 <small>one-time</small></span>
+          </div>
+          <ul class="compare-list">
+            <li>• Unlimited text length &amp; multi-file batch sanitizer</li>
+            <li>• Shared consistent token vault across entire batches</li>
+            <li>• Unlimited custom entities &amp; custom regex rules</li>
+            <li>• Audit CSV report &amp; Vault / Rules JSON export &amp; import</li>
+            <li>• Standalone distraction-free single HTML file</li>
+          </ul>
+          <button id="compareProBtn" type="button" class="btn btn-emerald" style="width:100%;">Get Pro Offline Edition ($19)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" aria-label="FAQ">
+      <div class="section-intro">
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Does PromptShield Local ever send my text to a server?</summary>
+          <p>No. This is a standalone local HTML file with zero external scripts, zero trackers, and zero network requests. Every redaction and restoration runs purely inside your browser memory.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does it guarantee 100% detection of every secret or personal detail?</summary>
+          <p>No automated pattern matcher can guarantee 100% recall on arbitrary prose. PromptShield combines high-precision regexes with real checksum validation (ISO 13616 Mod-97 for IBANs, Luhn for payment cards) to reduce accidental leaks — always review the redacted output before pasting into an external tool.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="footer-inner">
+      <div>© 2026 PromptShield Local · 100% client-side offline processing · Zero telemetry</div>
+      <div style="display:flex; gap:14px;">
+        <button class="link-btn" type="button" onclick="document.getElementById('infoDialog').showModal()">License &amp; Disclaimer</button>
+        <button class="link-btn" type="button" onclick="document.getElementById('privacyDialog').showModal()">Privacy (Offline)</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PRO DIALOG -->
+  <dialog id="proDialog">
+    <div id="proUpsellBody">
+      <h3>PromptShield Local — Pro Offline Edition</h3>
+      <p>Unlock the standalone single-file Pro edition for Windows, macOS &amp; Linux — pay once, keep forever.</p>
+      <div class="price-box">
+        <div>
+          <div style="font-weight:700; color:#065f46;">One-time Lifetime Purchase</div>
+          <div style="font-size:12px; color:#047857;">Unlimited length, batch, regex &amp; JSON vault</div>
+        </div>
+        <strong>$19</strong>
+      </div>
+      <ul class="pro-list">
+        <li>• Unlimited text size &amp; multi-file batch sanitization</li>
+        <li>• Shared consistent token vault across batch files</li>
+        <li>• Unlimited custom terms &amp; custom regex rules</li>
+        <li>• Audit CSV report &amp; Vault / Rules JSON export &amp; import</li>
+      </ul>
+      <div class="btn-row">
+        <a id="checkoutLink" class="btn btn-emerald" href="https://mckartney.gumroad.com/l/promptshield-local-pro" target="_blank" rel="noopener noreferrer">Get Pro Offline Edition ($19)</a>
+        <button class="btn" type="button" onclick="document.getElementById('proDialog').close()">Close</button>
+      </div>
+    </div>
+
+    <div id="proActiveBody" class="hidden">
+      <h3>Pro Offline Edition is Fully Active</h3>
+      <p>All Pro features are permanently unlocked in this standalone offline file with zero subscription and zero network dependency:</p>
+      <ul class="pro-list">
+        <li>• Unlimited text &amp; multi-file batch sanitization</li>
+        <li>• Shared token vault across entire batches</li>
+        <li>• Unlimited custom entities &amp; custom regex rules</li>
+        <li>• Audit CSV &amp; Vault / Rules JSON export &amp; import</li>
+      </ul>
+      <button class="btn btn-primary" type="button" onclick="document.getElementById('proDialog').close()">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="infoDialog">
+    <h3>License &amp; Technical Disclaimer</h3>
+    <p><strong>Standalone offline software:</strong> PromptShield Local runs directly in your browser (<code>file:///</code>) with zero backend infrastructure or recurring fees.</p>
+    <p><strong>Merchant of Record:</strong> Purchases and invoicing for the optional Pro Offline Edition (<a href="https://mckartney.gumroad.com/l/promptshield-local-pro" target="_blank" rel="noopener noreferrer">mckartney.gumroad.com/l/promptshield-local-pro</a>) are processed by <strong>Gumroad Inc.</strong></p>
+    <p><strong>Honest limitation:</strong> Pattern- and checksum-based detection significantly reduces accidental leaks, but cannot guarantee 100% recall on arbitrary prose or proprietary formats. Always review redacted output before sharing externally.</p>
+    <button type="button" class="btn" onclick="this.closest('dialog').close()">Close</button>
+  </dialog>
+
+  <dialog id="privacyDialog">
+    <h3>Privacy Notice (100% Offline Operation)</h3>
+    <p>All text, logs, files, and token vaults stay strictly inside your browser's local RAM. This file contains zero analytics scripts, zero cookies, and makes zero outbound network calls.</p>
+    <p>External websites (<code>gumroad.com</code>) only open if you explicitly click an optional Pro upgrade link.</p>
+    <button type="button" class="btn" onclick="this.closest('dialog').close()">Close</button>
+  </dialog>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
